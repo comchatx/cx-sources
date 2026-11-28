@@ -47,3 +47,9 @@ it("the card's name is comchatx.name, the one signed on 2026-11-11", () => {
   expect(field.name).toBe("Data Source Core");
   expect(field.nameZh).toBe("数据源基础功能");
 });
+
+it("the skill teaches only the raw door: it names no `cx get`, no `cx estimate` and no aspect", () => {
+  const skill = readFileSync(join(ROOT, "skills", "cx-sources", "SKILL.md"), "utf8");
+  expect(skill).toContain("cx raw <source>");
+  expect(skill).not.toMatch(/\bcx (?:get|estimate)\b|\baspects?\b/);
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The skill teaches `cx raw` alone: the `cx get` and `cx estimate` forms, their exit words (`priced`, `stale`) and the word "aspects" are gone. A cost is answered in dollars from a receipt. Keepa products bought earlier are still read under `/tenant/amazon/<market>/<asin>/`, each dated in its `meta.json`.
+
 ## 0.2.0
 
 - An extension keeps each answer a source's MCP tool gives, from a server the box registered as a source, whether cx called the tool directly or from a script: the whole answer in `/tenant/raw/<source>/<date>/<HHMMSS>Z-mcp-<tool>-<h8>`, each picture as a file of its own, and last its record, `<file>.ask.json`, with the tool and the arguments as typed. An error keeps nothing. A direct call's result names the file; a script's answer is the server's, unchanged.
