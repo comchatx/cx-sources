@@ -3,6 +3,7 @@
 ## 0.2.1
 
 - The skill teaches `cx raw` alone: the `cx get` and `cx estimate` forms, their exit words (`priced`, `stale`) and the word "aspects" are gone. A cost is answered in dollars from a receipt. Keepa products bought earlier are still read under `/tenant/amazon/<market>/<asin>/`, each dated in its `meta.json`.
+- The card's line and the README's first paragraph, in English and Chinese, no longer say cx quotes first: `description` "Buys only the data cx needs.", `comchatx.about` 「替 cx 买数据，只买用得到的。」.
 
 ## 0.2.0
 
