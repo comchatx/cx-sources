@@ -7,7 +7,7 @@ import { getAgentDir, type ExtensionAPI, type ToolResultEventResult } from "@ear
 type Block = { readonly type: string; readonly text?: string; readonly data?: string; readonly mimeType?: string };
 
 /** An `<ask>` word as the raw door cuts one: lower case, every run outside [a-z0-9] one "-", at most 80 characters, "ask" when nothing is left. */
-const cut = (words: string): string => words.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/, "") || "ask";
+export const cut = (words: string): string => words.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/, "") || "ask";
 
 const opened = (path: string) => open(path, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
 
@@ -71,7 +71,7 @@ export const land = ({ now = () => new Date(), agentDir = getAgentDir }: Landing
     const made: string[] = [];
     try {
       const place = await directory(ctx.cwd, ["raw", source, stamp.slice(0, 10)]);
-      const { name: file, handle } = await claim(place, `${stamp.slice(11, 19).replaceAll(":", "")}Z-mcp-${cut(tool)}-${hash}`);
+      const { name: file, handle } = await claim(place, `${stamp.slice(11, 19).replaceAll(":", "")}Z-${cut(`mcp-${tool}`)}-${hash}`);
       made.push(join(place, file));
       let bytes: string;
       try {
