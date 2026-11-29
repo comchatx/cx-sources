@@ -1,0 +1,248 @@
+{
+  "about": "Naming vectors for a kept reply's file under /tenant/raw/<source>/<day>/, computed by ComChatX's fetchPlace (src/cx/run.ts) at main f086aa709. Times are UTC. <ask> is the words joined by '-', lower-cased, every run outside [a-z0-9] one '-', trimmed of '-', cut at 80 and trimmed again, 'ask' when empty. <h8> is the first 8 hex of sha256 over digest_input, the JSON of the ask in the key order shown.",
+  "record_suffix": ".ask.json",
+  "cut": [
+    {
+      "words": "GET /product",
+      "cut": "get-product"
+    },
+    {
+      "words": "  --Mixed__Case..Path//  ",
+      "cut": "mixed-case-path"
+    },
+    {
+      "words": "日本語 ../../商品",
+      "cut": "ask"
+    },
+    {
+      "words": "",
+      "cut": "ask"
+    },
+    {
+      "words": "-",
+      "cut": "ask"
+    },
+    {
+      "words": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-b",
+      "cut": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "words": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cut": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "words": "B0D1XYZ123",
+      "cut": "b0d1xyz123"
+    },
+    {
+      "words": "get-v1-records-a-a b",
+      "cut": "get-v1-records-a-a-b"
+    }
+  ],
+  "raw": [
+    {
+      "at": "2026-11-27T23:59:59.999Z",
+      "words": [
+        "GET",
+        "/product",
+        "1",
+        "B0D1XYZ123",
+        "90"
+      ],
+      "digest_input": "{\"source\":\"keepa\",\"origin\":null,\"method\":\"GET\",\"path\":\"/product\",\"query\":[[\"domain\",\"1\"],[\"asin\",\"B0D1XYZ123\"],[\"stats\",\"90\"]],\"body_sha256\":null}",
+      "h8": "6ac51e0c",
+      "expected": {
+        "day": "2026-11-27",
+        "name": "235959Z-get-product-1-b0d1xyz123-90-6ac51e0c"
+      }
+    },
+    {
+      "at": "2026-11-28T00:00:00.000Z",
+      "words": [
+        "GET",
+        "/product",
+        "1",
+        "B0D1XYZ123",
+        "90"
+      ],
+      "digest_input": "{\"source\":\"keepa\",\"origin\":null,\"method\":\"GET\",\"path\":\"/product\",\"query\":[[\"domain\",\"1\"],[\"asin\",\"B0D1XYZ123\"],[\"stats\",\"90\"]],\"body_sha256\":null}",
+      "h8": "6ac51e0c",
+      "expected": {
+        "day": "2026-11-28",
+        "name": "000000Z-get-product-1-b0d1xyz123-90-6ac51e0c"
+      }
+    },
+    {
+      "at": "2026-11-28T12:34:56.000Z",
+      "words": [
+        "GET",
+        "/v1/records/a",
+        "a b"
+      ],
+      "digest_input": "{\"source\":\"fixture\",\"origin\":null,\"method\":\"GET\",\"path\":\"/v1/records/a\",\"query\":[[\"view\",\"a b\"]],\"body_sha256\":null}",
+      "h8": "23a3ce09",
+      "expected": {
+        "day": "2026-11-28",
+        "name": "123456Z-get-v1-records-a-a-b-23a3ce09"
+      }
+    },
+    {
+      "at": "2026-11-28T12:34:56.000Z",
+      "words": [
+        "GET",
+        "/v1/records/a",
+        "a-b"
+      ],
+      "digest_input": "{\"source\":\"fixture\",\"origin\":null,\"method\":\"GET\",\"path\":\"/v1/records/a\",\"query\":[[\"view\",\"a-b\"]],\"body_sha256\":null}",
+      "h8": "edbeff10",
+      "expected": {
+        "day": "2026-11-28",
+        "name": "123456Z-get-v1-records-a-a-b-edbeff10"
+      }
+    },
+    {
+      "at": "2026-11-28T12:34:56.000Z",
+      "words": [
+        "POST",
+        "/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/"
+      ],
+      "digest_input": "{\"source\":\"fixture\",\"origin\":\"https://north.example\",\"method\":\"POST\",\"path\":\"/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/\",\"query\":[],\"body_sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+      "h8": "0ae94f82",
+      "expected": {
+        "day": "2026-11-28",
+        "name": "123456Z-post-segment-segment-segment-segment-segment-segment-segment-segment-segment-seg-0ae94f82"
+      }
+    },
+    {
+      "at": "2026-11-28T12:34:56.000Z",
+      "words": [
+        "record",
+        "raw_01K3QDZ8ZC0000000000000000",
+        "part",
+        "1"
+      ],
+      "digest_input": "{\"source\":\"fixture\",\"record\":\"raw_01K3QDZ8ZC0000000000000000\",\"part\":1}",
+      "h8": "0b194b8f",
+      "expected": {
+        "day": "2026-11-28",
+        "name": "123456Z-record-raw-01k3qdz8zc0000000000000000-part-1-0b194b8f"
+      }
+    }
+  ],
+  "mcp": [
+    {
+      "at": "2026-11-27T23:59:59.999Z",
+      "source": "keepa",
+      "tool": "get_products",
+      "arguments": {
+        "domain": 1,
+        "asins": [
+          "B0D1XYZ123"
+        ]
+      },
+      "digest_input": "{\"source\":\"keepa\",\"tool\":\"get_products\",\"arguments\":{\"domain\":1,\"asins\":[\"B0D1XYZ123\"]}}",
+      "h8": "5ce7e736",
+      "expected_by_the_raw_door_rule": {
+        "day": "2026-11-27",
+        "name": "235959Z-mcp-get-products-5ce7e736"
+      }
+    },
+    {
+      "at": "2026-11-28T00:00:00.000Z",
+      "source": "keepa",
+      "tool": "get_products",
+      "arguments": {
+        "asins": [
+          "B0D1XYZ123"
+        ],
+        "domain": 1
+      },
+      "digest_input": "{\"source\":\"keepa\",\"tool\":\"get_products\",\"arguments\":{\"asins\":[\"B0D1XYZ123\"],\"domain\":1}}",
+      "h8": "298b9233",
+      "expected_by_the_raw_door_rule": {
+        "day": "2026-11-28",
+        "name": "000000Z-mcp-get-products-298b9233"
+      }
+    },
+    {
+      "at": "2026-11-28T08:00:00.000Z",
+      "source": "keepa",
+      "tool": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "arguments": {},
+      "digest_input": "{\"source\":\"keepa\",\"tool\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"arguments\":{}}",
+      "h8": "06844042",
+      "expected_by_the_raw_door_rule": {
+        "day": "2026-11-28",
+        "name": "080000Z-mcp-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-06844042"
+      }
+    }
+  ],
+  "next_names": {
+    "base": "120000Z-get-product-1-b0d1xyz123-90-0123abcd",
+    "tries": [
+      "",
+      "-2",
+      "-3",
+      "-4",
+      "-5",
+      "-6",
+      "-7",
+      "-8",
+      "-9"
+    ],
+    "after_the_ninth": "refused; nothing landed is replaced"
+  },
+  "keys": {
+    "raw": [
+      "source",
+      "origin",
+      "method",
+      "path",
+      "query",
+      "header_names",
+      "body",
+      "fetched_at",
+      "request_id",
+      "raw_record_id",
+      "http_status",
+      "channel",
+      "cost",
+      "bytes",
+      "file"
+    ],
+    "record_read": [
+      "source",
+      "origin",
+      "method",
+      "path",
+      "query",
+      "header_names",
+      "body",
+      "fetched_at",
+      "request_id",
+      "raw_record_id",
+      "http_status",
+      "channel",
+      "cost",
+      "bytes",
+      "file",
+      "part"
+    ],
+    "mcp": [
+      "source",
+      "origin",
+      "tool",
+      "arguments",
+      "header_names",
+      "body",
+      "fetched_at",
+      "request_id",
+      "raw_record_id",
+      "http_status",
+      "channel",
+      "cost",
+      "bytes",
+      "file"
+    ]
+  }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- The skill teaches `cx raw` alone: the `cx get` and `cx estimate` forms, their exit words (`priced`, `stale`) and the word "aspects" are gone. A cost is answered in dollars from a receipt. Keepa products bought earlier are still read under `/tenant/observations/keepa/amazon/<market>/<asin>/`, each dated in its `meta.json`.
+- The card's line and the README's first paragraph, in English and Chinese, no longer say cx quotes first: `description` "Buys only the data cx needs.", `comchatx.about` 「替 cx 买数据，只买用得到的。」.
+- An MCP answer's `<ask>` is `mcp-<tool>` cut as a whole at 80 characters, the raw door's rule, so a tool name past 76 characters no longer gives a longer name. The raw door's naming vectors run in the package's tests as they came.
+
 ## 0.2.0
 
 - An extension keeps each answer a source's MCP tool gives, from a server the box registered as a source, whether cx called the tool directly or from a script: the whole answer in `/tenant/raw/<source>/<date>/<HHMMSS>Z-mcp-<tool>-<h8>`, each picture as a file of its own, and last its record, `<file>.ask.json`, with the tool and the arguments as typed. An error keeps nothing. A direct call's result names the file; a script's answer is the server's, unchanged.
