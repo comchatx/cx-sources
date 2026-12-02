@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- The tarball test reads `npm pack --json` as an array or as an object keyed by the package's name.
+
 ## 0.2.1
 
 - The skill teaches `cx raw` alone: the `cx get` and `cx estimate` forms, their exit words (`priced`, `stale`) and the word "aspects" are gone. A cost is answered in dollars from a receipt. Keepa products bought earlier are still read under `/tenant/observations/keepa/amazon/<market>/<asin>/`, each dated in its `meta.json`.
