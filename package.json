@@ -1,6 +1,6 @@
 {
   "name": "cx-sources",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Buys only the data cx needs.",
   "license": "MIT",
   "author": "ComChatX",
@@ -56,9 +56,6 @@
       }
     },
     "prompts": {
-      "data-costs": {
-        "zh": "查看每个数据源的价格，以及本月在它上面的花费"
-      },
       "cost-first": {
         "zh": "先估算这个问题要花多少数据费，等我同意再买：【问题】"
       }
