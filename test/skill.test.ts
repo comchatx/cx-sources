@@ -19,7 +19,9 @@ it("offers no template asking for each source's price and this month's spend", (
   expect(existsSync(join(ROOT, "prompts", "data-costs.md"))).toBe(false);
 });
 
-it("reads a paid answer that did not land by its record, and never asks again for it", () => {
-  expect(skill).toContain("read the paid answer with `cx raw <source> --record <id>`, the record id its receipt names");
+it("reads a paid answer that did not land by the record its receipt names, which buys nothing, and says when there is none", () => {
+  expect(skill).toContain("Where its receipt names a record id, `cx raw <source> --record <id>` reads the reply the gate kept of it and buys nothing");
+  // The receipt's own words where the gate kept no record, and the gate's refusal for an id it holds none for (comchatx src/cx/receipt.ts, src/gate/refusals.ts).
+  expect(skill).toContain("where the receipt says `reply not kept` the gate kept nothing to read, and an id the gate holds no record for is refused `raw_record_unknown`");
   expect(skill).not.toContain("repeat the ask unchanged");
 });
