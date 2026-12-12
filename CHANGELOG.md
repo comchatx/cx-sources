@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- The `data-costs` template is gone: no command on cx's computer reads a source's price or this month's spend, so the row could not be answered. The skill says where the seller sees them: the price on the source's own page in Plugins, this month's spend on its row in Plugins and in the sidebar.
+- The skill says what cx itself sees of a cost: a raw purchase's receipt, its `cost:` line; a source's MCP answer is kept with no cost.
+- A paid answer that did not land is read, where its receipt names a record id, with `cx raw <source> --record <id>`, which buys nothing; where the receipt says `reply not kept` the gate kept nothing to read, and an id with no record is refused `raw_record_unknown`. The skill said to repeat the ask unchanged.
+
 ## 0.2.2
 
 - The tarball test reads `npm pack --json` as an array or as an object keyed by the package's name.
