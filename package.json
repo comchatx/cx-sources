@@ -28,6 +28,7 @@
   },
   "files": [
     "extensions",
+    "page",
     "skills",
     "prompts",
     "README.zh-CN.md"
@@ -48,6 +49,9 @@
         }
       ]
     },
+    "parts": {
+      "cx-sources-changes": "page/changes.js"
+    },
     "section": "extensions",
     "order": 80,
     "skills": {
@@ -63,9 +67,12 @@
     }
   },
   "devDependencies": {
+    "@comchatx/cx-board": "0.8.2",
+    "@comchatx/cx-schedule": "0.16.0",
     "@earendil-works/pi-ai": "1.6.1",
     "@earendil-works/pi-coding-agent": "1.6.1",
     "@types/node": "26.2.0",
+    "happy-dom": "20.14.5",
     "typescript": "7.0.2",
     "vitest": "4.1.11"
   },
