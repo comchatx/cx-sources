@@ -72,11 +72,46 @@ it("asks for a change still open 15 minutes after it, then each hour for a day, 
   expect([await at(14), await at(15), await at(60), await at(74), await at(75)]).toEqual([0, 1, 1, 1, 2]);
   ask.mockImplementationOnce(async (lines) => new Map([[lines[0]!, { how: undefined }], [lines[1]!, { how: "refused", why: "Too low" }]]));
   await at(135);
-  expect(w.lines().map(({ on, how, why }) => [on.name, how, why])).toEqual([["KETTLE", undefined, undefined], ["MUG", "refused", "Too low"]]);
+  expect(w.lines().map(({ on, how, why, asked }) => [on.name, how, why, asked])).toEqual([["KETTLE", undefined, undefined, iso(START + 135 * MINUTE)], ["MUG", "refused", "Too low", iso(START + 135 * MINUTE)]]);
   expect(await at(400)).toBe(3);
   w.leave("b", START + 400 * MINUTE, [row()]);
   await round();
   expect(await at(400 + 24 * 60)).toBe(3);
+});
+
+it("asks nothing again at a start of cx before its time, also where the asking failed", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const ask = vi.fn(async () => { throw new Error("no answer"); }), w = world({ ask }), round = w.begin();
+  w.leave("a", START, [row()]);
+  w.clock.now = START + 16 * MINUTE;
+  await round(); await round();
+  await w.begin()();
+  expect(ask).toHaveBeenCalledTimes(1);
+  w.clock.now += HOUR;
+  await w.begin()();
+  expect(ask).toHaveBeenCalledTimes(2);
+});
+
+it("writes a quiet source's change once, over any start of cx and in whichever of its month's files it stands", async () => {
+  const w = world(), october = Date.parse("2026-10-05T10:00:00.000Z"), long = "x".repeat(2_500_000);
+  w.clock.now = october - 1;
+  await w.begin()();
+  w.leave("a", october, [row({ why: long })]);
+  w.leave("b", october + 1, [row({ why: long })]);
+  await w.begin()();
+  const other = (at: string): Line => ({ ...row(), at, run: null, by: "cx", receipt: `raw/other/${at}`, n: 0 });
+  w.book.add([other("2026-11-01T10:00:00.000Z")]); w.book.add([other("2026-12-01T10:00:00.000Z")]);
+  expect(w.book.files("2026-10")).toHaveLength(2);
+  await w.begin()(); await w.begin()();
+  expect(w.lines()).toHaveLength(4);
+});
+
+it("reads new records in the order they were made, whatever their files are called, each with the lines before it", async () => {
+  const past: unknown[] = [], w = world({ read: ({ record }, tools) => { past.push(tools.past.length); return JSON.parse((record["body"] as { text: string }).text) as Row[]; } }), round = w.begin();
+  w.leave("a-last", START + 2, [row({ to: 3 })]); w.leave("z-first", START + 1, [row({ to: 2 })]);
+  await round();
+  expect(w.lines().map(({ to }) => to)).toEqual([2, 3]);
+  expect(past).toEqual([0, 1]);
 });
 
 it("asks at once where the source answers at once, and only then each hour", async () => {
@@ -126,10 +161,12 @@ it("hands a package what was read within the hour before a change, the newest fi
   w.leave("0800-old", START - 2 * HOUR, null, reply("old", "1"));
   w.leave("0930-read", START - HOUR / 2, null, reply("read", "2"));
   w.leave("0945-over", START - HOUR / 4, null, reply("over", "333", 1));
+  w.leave("0100-named-early", START - HOUR / 3, null, reply("early", "5"));
+  w.leave("1001-as-it-was-sent", START + MINUTE, null, reply("same", "6"));
   w.leave("1001-change", START + MINUTE, []);
   w.leave("1002-later", START + 2 * MINUTE, null, reply("later", "4"));
   await round();
-  expect(seen).toEqual([[["1001-change.ask.json", undefined], ["0945-over.ask.json", undefined], ["0930-read.ask.json", 2]]]);
+  expect(seen).toEqual([[["0945-over.ask.json", undefined], ["0100-named-early.ask.json", 5], ["0930-read.ask.json", 2]]]);
 });
 
 it("asks through `cx raw` and keeps no file of the answer", async () => {

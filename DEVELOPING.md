@@ -14,7 +14,7 @@ pi install npm:cx-sources
 - **Where a change comes from:** the record `cx raw` leaves for every call that may change something (`<name>.ask.json`, with the body sent and the conversation). A line names it in `receipt`.
 - **What a change looks like is the source's package's to say.** At `session_start` this package emits `cx-sources:change-readers:v1` with `{ add }`; a package that knows a source calls `add(reader)` before it returns, with a `Reader`: which kinds it knows, how it reads a record, which lines are still open, and what the source answers for them. It listens from its extension's own load, so the order the two load in does not matter.
 - **Who made it:** `cx-sources:whose-conversation:v1` is emitted with `{ id, is }`; the package that keeps helpers calls `is({ agent, title, face })`. No answer means cx, or, on a computer several people share, nobody whose list this is.
-- **When:** new records are looked for every 15 seconds in cx's own process. An open line is asked about 15 minutes after its change, or after the reader's own `first`, then each hour, for a day; what fell due while the computer was off is asked at its next start.
+- **When:** new records are looked for every 15 seconds in cx's own process. An open line is asked about 15 minutes after its change, or after the reader's own `first`, then each hour, for a day, `asked` on the line saying when last; what fell due while the computer was off is asked at its next start.
 
 Known, with no code for it:
 

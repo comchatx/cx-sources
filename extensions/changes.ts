@@ -27,17 +27,19 @@ export type Row = {
   readonly how?: "sent" | "refused" | undefined; readonly why?: string;
 };
 /** A line of the record: the change, when, in which conversation and by whom, and the `n`th change of the record `receipt` names. */
-export type Line = Row & { readonly at: string; readonly run: string | null; readonly by: "cx" | Helper; readonly receipt: string; readonly n: number };
+export type Line = Row & { readonly at: string; readonly run: string | null; readonly by: "cx" | Helper; readonly receipt: string; readonly n: number;
+  /** When the source was last asked about it, so that a start of cx asks nothing before its time. */
+  readonly asked?: string };
 /** A record `cx raw` left, by its path under the tenant's tree, and the reply it names, where that is still there. */
 export type Receipt = { readonly path: string; readonly record: Json; readonly reply: () => unknown };
 export type Tools = {
   /** `cx raw <source> …`, its reply read and kept nowhere; nothing where it failed. */
   readonly cx: (args: readonly string[], body?: unknown) => Promise<unknown>;
-  /** What was read from a source within the hour before `at`, the newest first. */
+  /** What was fetched from a source within the hour before `at`, the newest first. */
   readonly recent: (at: string) => Iterable<Receipt>;
   /** The record a line came from: whom the call was sent to, and for which account. */
   readonly record: (line: Line) => Json;
-  /** The lines kept already in the newest file, for a name or a number they hold. */
+  /** The lines kept already in the newest two files, for a name or a value they hold. */
   readonly past: readonly Line[];
 };
 export type Reader = {
@@ -88,7 +90,7 @@ export class Book {
     return [...months].flatMap((month) => this.files(month)).map((file) => ({ file, lines: this.read(file) }));
   }
   /** Each line given, with what is now known of it, in its own place. */
-  mend(now: number, found: ReadonlyMap<string, Partial<Row>>): void {
+  mend(now: number, found: ReadonlyMap<string, Partial<Line>>): void {
     for (const { file, lines } of this.open(now)) {
       if (lines.some((line) => found.has(keyOf(line)))) replace(join(this.dir, file), lines.map((line) => `${JSON.stringify({ ...line, ...found.get(keyOf(line)) })}\n`).join(""));
     }
@@ -110,10 +112,15 @@ export type Ports = {
 
 /** Reads new records into lines and asks for what is still open, one round at a time; `tree` holds `raw/`, `book` the lines. */
 export function changes(tree: string, book: Book, readers: readonly Reader[], ports: Ports): () => Promise<void> {
-  const seen = new Set<string>(), asked = new Map<string, number>();
+  const seen = new Set<string>(), months = new Set<string>();
   mkdirSync(book.dir, { recursive: true });
   book.begin(readers.flatMap((one) => one.kinds), ports.now());
-  for (const file of book.files().slice(0, 2)) for (const line of book.read(file)) seen.add(line.receipt);
+  /** Whether a record of that moment stands in the book, in whichever of its month's files. */
+  const isKept = (path: string, at: string): boolean => {
+    const month = at.slice(0, 7);
+    if (!months.has(month)) { months.add(month); for (const file of book.files(month)) for (const line of book.read(file)) seen.add(line.receipt); }
+    return seen.has(path);
+  };
 
   const receipt = (path: string): Receipt | undefined => {
     const record = parsed(join(tree, path));
@@ -128,15 +135,15 @@ export function changes(tree: string, book: Book, readers: readonly Reader[], po
   const days = (source: string): string[] => names(join(tree, "raw", source)).filter((one) => /^\d{4}-\d{2}-\d{2}$/.test(one)).sort().slice(-2);
   const records = (source: string): string[] => days(source).flatMap((day) => names(join(tree, "raw", source, day)).filter((one) => one.endsWith(".ask.json")).sort().map((one) => `raw/${source}/${day}/${one}`));
   // One pass over the new records reads each reply once, however many of them it is looked through for.
-  const toolsFor = (source: string, replies = new Map<string, unknown>(), kept: { past?: readonly Line[] } = {}): Tools => ({
-    get past() { return (kept.past ??= book.read(book.files()[0] ?? "")); },
+  const toolsFor = (source: string, replies = new Map<string, unknown>(), receipts = new Map<string, Receipt | undefined>(), kept: { past?: readonly Line[] } = {}): Tools => ({
+    get past() { return (kept.past ??= book.files().slice(0, 2).flatMap((file) => book.read(file))); },
     record: (line) => receipt(line.receipt)?.record ?? {},
     recent: function* (at) {
-      for (const path of records(source).reverse()) {
-        const one = receipt(path), when = one?.record["fetched_at"];
-        if (one !== undefined && typeof when === "string" && when <= at && Date.parse(when) >= Date.parse(at) - HOUR) {
-          yield { ...one, reply: () => { if (!replies.has(path)) replies.set(path, one.reply()); return replies.get(path); } };
-        }
+      for (const path of records(source)) if (!receipts.has(path)) receipts.set(path, receipt(path));
+      const when = (one: Receipt): number => Date.parse(String(one.record["fetched_at"]));
+      for (const one of [...receipts.values()].filter((one) => one !== undefined).filter((one) => when(one) < Date.parse(at) && when(one) >= Date.parse(at) - HOUR).sort((a, b) => when(b) - when(a))) {
+        const { path } = one;
+        yield { ...one, reply: () => { if (!replies.has(path)) replies.set(path, one.reply()); return replies.get(path); } };
       }
     },
     cx: async (args, body) => {
@@ -150,7 +157,7 @@ export function changes(tree: string, book: Book, readers: readonly Reader[], po
   });
 
   const readNew = async (reader: Reader): Promise<void> => {
-    const since = book.since(), replies = new Map<string, unknown>();
+    const since = book.since(), replies = new Map<string, unknown>(), receipts = new Map<string, Receipt | undefined>(), fresh: { readonly path: string; readonly one: Receipt; readonly id: string | null; readonly at: string }[] = [];
     for (const path of records(reader.source)) {
       if (seen.has(path)) continue;
       const one = receipt(path);
@@ -159,24 +166,29 @@ export function changes(tree: string, book: Book, readers: readonly Reader[], po
         try { if (ports.now() - statSync(join(tree, path)).mtimeMs > MINUTE) seen.add(path); } catch { seen.add(path); }
         continue;
       }
-      seen.add(path);
       const { session_id: id, fetched_at: at } = one.record;
       // A record without the conversation is a read's, or an older computer's, which kept no body.
-      if ((typeof id !== "string" && id !== null) || typeof at !== "string") continue;
+      if ((typeof id !== "string" && id !== null) || typeof at !== "string") { seen.add(path); continue; }
+      if (!isKept(path, at)) fresh.push({ path, one, id, at });
+    }
+    // In the order they were made, whatever their files are called: a change's old value is what the one before it left.
+    for (const { path, one, id, at } of fresh.sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
+      seen.add(path);
       const by = ports.who(id);
       if (by === undefined) continue;
-      const rows = (await reader.read(one, toolsFor(reader.source, replies))).filter(({ kind }) => since[kind] === undefined || at >= since[kind]);
+      const rows = (await reader.read(one, toolsFor(reader.source, replies, receipts))).filter(({ kind }) => since[kind] === undefined || at >= since[kind]);
       if (rows.length > 0) book.add(rows.map((row, n): Line => ({ at, run: id, by, ...row, receipt: path, n })));
     }
   };
   const askOpen = async (reader: Reader): Promise<void> => {
     const now = ports.now();
     const lines = book.open(now).flatMap((one) => one.lines).filter((line) => line.receipt.startsWith(`raw/${reader.source}/`) && now - Date.parse(line.at) < LAST);
-    const due = reader.open(lines).filter((line) => now - Date.parse(line.at) >= (reader.first ?? FIRST) && now - (asked.get(keyOf(line)) ?? -Infinity) >= AGAIN);
+    const due = reader.open(lines).filter((line) => now - Date.parse(line.at) >= (reader.first ?? FIRST) && (line.asked === undefined || now - Date.parse(line.asked) >= AGAIN));
     if (due.length === 0) return;
-    for (const line of due) asked.set(keyOf(line), now);
-    const found = await reader.ask(due, toolsFor(reader.source));
-    if (found.size > 0) book.mend(now, new Map([...found].map(([line, now]) => [keyOf(line), now])));
+    let found: ReadonlyMap<Line, Partial<Row>> = new Map();
+    // Also where asking failed: the next time is an hour on, not the next round.
+    try { found = await reader.ask(due, toolsFor(reader.source)); }
+    finally { book.mend(now, new Map(due.map((line) => [keyOf(line), { ...found.get(line), asked: new Date(now).toISOString() }]))); }
   };
 
   let busy = false;
