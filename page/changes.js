@@ -31,7 +31,7 @@
   .sc-row { display: grid; grid-template-columns: minmax(6rem, 1fr) auto; column-gap: var(--space-5); row-gap: var(--space-1); align-items: baseline; padding: var(--space-4) 0; color: var(--ink); font-size: var(--size-small); line-height: var(--leading-small); }
   .sc-what { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere; }
   .sc-pair { grid-area: 1 / 2; justify-self: end; text-align: end; font-variant-numeric: tabular-nums; }
-  .sc-pair > span, .sc-gist { white-space: nowrap; }
+  .sc-pair > span, .sc-gist, .sc-how > span { white-space: nowrap; }
   .sc-under { grid-area: 2 / 1 / auto / -1; display: flex; flex-wrap: wrap; column-gap: var(--space-5); min-width: 0; color: var(--quiet); }
   .sc-row:has(> .sc-how, > .sc-start) > .sc-under { grid-column: 1; }
   .sc-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -98,7 +98,7 @@
     .sc-pair > .sc-arrow { margin: 0; text-align: center; }
     .sc-pair > .sc-to { padding-inline-end: var(--space-4); text-align: start; }
     .sc-pair.sc-gist { display: block; text-align: start; }
-    .sc-how { grid-area: 1 / 7; justify-self: start; }
+    .sc-how { grid-area: 1 / 7; justify-self: start; white-space: normal; }
     .sc-start, .sc-each .sc-start { grid-area: 1 / 6 / auto / 8; justify-self: start; }
     .sc-where { grid-area: 1 / 8; color: var(--quiet); }
     .sc-why, .sc-row:not(:has(> .sc-under)) > .sc-why { grid-area: 2 / 3 / auto / -1; }
@@ -404,7 +404,7 @@
    *  those that have the words side by side as typed, else those that have them all. */
   function linesIn(view, held) {
     const typed = view.query.toLowerCase(), words = typed.split(/\s+/);
-    if (typed === "") return actsOf(held).flatMap((act) => ((act.each.length <= FEW && headOf(act) === undefined) || thingName(act.each[0]) === undefined ? act.each.map(alone) : [act]));
+    if (typed === "") return actsOf(held).flatMap((act) => ((act.each.length <= FEW && headOf(act) === undefined) || thingName(act.each[0]) === undefined ? act.each.map(alone) : [act])).sort((a, b) => b.at - a.at);
     const whole = held.filter((one) => textOf(one).includes(typed));
     return (whole.length > 0 ? whole : held.filter((one) => words.every((word) => textOf(one).includes(word)))).map(alone);
   }

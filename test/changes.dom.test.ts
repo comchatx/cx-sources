@@ -64,7 +64,7 @@ it("with nothing recorded, and before the record's folder is made, says what wil
   }
 });
 
-it("four changes and more of one act are one row, which opens to each; three stand as they are; a gap over ten minutes ends an act", async () => {
+it("four changes and more of one act are one row, which opens to each; three stand as they are, each at its own time; a gap over ten minutes ends an act", async () => {
   open(record(bid(1), bid(2), bid(3)));
   await settle();
   expect(rows()).toHaveLength(3);
@@ -74,9 +74,9 @@ it("four changes and more of one act are one row, which opens to each; three sta
   document.querySelector<HTMLButtonElement>(".sc-act")!.click();
   expect([...document.querySelectorAll(".sc-each .sc-title")].map((one) => one.textContent)).toEqual(["kettle 4", "kettle 1", "kettle 2", "kettle 3"].sort((a, b) => (a === "kettle 4" ? -1 : b === "kettle 4" ? 1 : b.localeCompare(a))));
   expect(document.activeElement).toBe(document.querySelector(".sc-act"));
-  open(record(bid(1), bid(2), bid(3), bid(14)));
+  open(record(bid(1), bid(2), line({ at: at(2.5) }), bid(3), bid(14)));
   await settle();
-  expect(rows()).toHaveLength(4);
+  expect([...document.querySelectorAll(".sc-title")].map((one) => one.textContent)).toEqual(["kettle 14", "kettle 3", "MUG", "kettle 2", "kettle 1"]);
 });
 
 it("a campaign and what is made in it are one row, by the campaign's number, also where two have one name", async () => {
