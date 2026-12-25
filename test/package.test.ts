@@ -35,12 +35,12 @@ it("the pinned pi lists the package's skills and templates as its manifest names
   for (const prompt of prompts) expect(prompt.description.trim(), prompt.name).not.toBe("");
 });
 
-it("ships its extension, its skills, its templates, its READMEs and its license, and nothing else", () => {
+it("ships its extension, its part, its skills, its templates, its READMEs and its license, and nothing else", () => {
   const answer = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: ROOT, encoding: "utf8" })) as { files: { path: string }[] }[] | Record<string, { files: { path: string }[] }>;
   const packed = Array.isArray(answer) ? answer : Object.values(answer);
-  const shipped = ["extensions", "skills", "prompts"].flatMap((directory) => walk(join(ROOT, directory)).map((path) => relative(ROOT, path)));
+  const shipped = ["extensions", "page", "skills", "prompts"].flatMap((directory) => walk(join(ROOT, directory)).map((path) => relative(ROOT, path)));
   expect(packed[0]!.files.map((file) => file.path).sort()).toEqual(["LICENSE", "README.md", "README.zh-CN.md", "package.json", ...shipped].sort());
-  expect(manifest.files).toEqual(["extensions", "skills", "prompts", "README.zh-CN.md"]);
+  expect(manifest.files).toEqual(["extensions", "page", "skills", "prompts", "README.zh-CN.md"]);
 });
 
 it("the card's name is comchatx.name, the one signed on 2026-11-11", () => {
