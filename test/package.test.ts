@@ -24,7 +24,7 @@ it("the pinned pi lists the package's skills and templates as its manifest names
   await loader.reload();
   const { skills, diagnostics } = loader.getSkills();
   expect(diagnostics).toEqual([]);
-  expect(manifest.pi).toEqual({ extensions: ["./extensions/land.ts"], skills: ["./skills"], prompts: ["./prompts"] });
+  expect(manifest.pi).toEqual({ extensions: ["./extensions/changes.ts", "./extensions/land.ts"], skills: ["./skills"], prompts: ["./prompts"] });
   // The Plugins page names a package's skills from its `comchatx` field alone.
   expect(skills.map((skill) => skill.name).sort()).toEqual(Object.keys(manifest.comchatx.skills).sort());
   for (const skill of skills) expect(skill.description.trim(), skill.name).not.toBe("");
