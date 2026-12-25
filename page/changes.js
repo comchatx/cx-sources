@@ -38,10 +38,10 @@
   .sc-who { display: flex; align-items: baseline; min-width: 0; }
   .sc-where { min-width: 0; overflow-wrap: anywhere; }
   .sc-how { grid-area: 2 / 2; justify-self: end; color: var(--quiet); white-space: nowrap; }
-  /* What a new one starts at, under the word that says it is new; where no such word stands, and in an act, whose line says it, on the line itself. The name above takes the room that
+  /* What a new one starts at, under the word that says it is new; where no such word stands, and in an act, whose line says it, on the line itself, as how it stands is where it has no value. The name above takes the room that
      only the lower line needs. */
   .sc-start { grid-area: 2 / 2 / auto / -1; justify-self: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .sc-each .sc-start, :where(.sc-row:not(:has(> .sc-pair))) > .sc-start { grid-area: 1 / 2; }
+  .sc-each .sc-start, :where(.sc-row:not(:has(> .sc-pair))) > .sc-start, :where(.sc-each .sc-row:not(:has(> .sc-pair, > .sc-start))) > .sc-how { grid-area: 1 / 2; }
   .sc-row:where(:has(> .sc-pair):has(> .sc-start)) { grid-template-columns: minmax(6rem, 1fr) auto auto; }
   :where(.sc-row:has(> .sc-pair):has(> .sc-start)) > .sc-what { grid-area: 1 / 1 / auto / 3; }
   :where(.sc-row:has(> .sc-pair):has(> .sc-start)) > .sc-pair { grid-area: 1 / 3; }
@@ -54,7 +54,7 @@
   .sc-arrow { margin-inline: var(--space-3); color: var(--quiet); }
   .sc-arrow::before { content: "\u2192\u200B"; }
   /* A value or a name nobody had read, one sent and not seen in force yet, and one Amazon refused: each in quiet words, the refused one struck. */
-  :is(.sc-from, .sc-title)[data-none], .sc-row[data-how="sent"] :is(.sc-to, .sc-gist) { color: var(--quiet); }
+  :is(.sc-from, .sc-title)[data-none], .sc-row[data-how="sent"] :is(.sc-to, .sc-gist, .sc-start) { color: var(--quiet); }
   .sc-row[data-how="refused"] .sc-to { color: var(--quiet); text-decoration: line-through; }
   .sc-row[data-how="refused"] .sc-how, .sc-bad { color: var(--bad); }
   /* Who did it: cx's figure, or a helper's in its face's two colours, as a task's row on 后台任务 names who runs it. */
