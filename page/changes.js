@@ -38,10 +38,10 @@
   .sc-who { display: flex; align-items: baseline; min-width: 0; }
   .sc-where { min-width: 0; overflow-wrap: anywhere; }
   .sc-how { grid-area: 2 / 2; justify-self: end; color: var(--quiet); white-space: nowrap; }
-  /* What a new one starts at, under the word that says it is new; in an act, whose line says so, on the line itself. The name above takes the room that
+  /* What a new one starts at, under the word that says it is new; where no such word stands, and in an act, whose line says it, on the line itself. The name above takes the room that
      only the lower line needs. */
   .sc-start { grid-area: 2 / 2 / auto / -1; justify-self: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .sc-each .sc-start { grid-area: 1 / 2; }
+  .sc-each .sc-start, :where(.sc-row:not(:has(> .sc-pair))) > .sc-start { grid-area: 1 / 2; }
   .sc-row:where(:has(> .sc-pair):has(> .sc-start)) { grid-template-columns: minmax(6rem, 1fr) auto auto; }
   :where(.sc-row:has(> .sc-pair):has(> .sc-start)) > .sc-what { grid-area: 1 / 1 / auto / 3; }
   :where(.sc-row:has(> .sc-pair):has(> .sc-start)) > .sc-pair { grid-area: 1 / 3; }
