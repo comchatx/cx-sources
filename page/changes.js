@@ -117,7 +117,7 @@
       thing: { listing: "商品", keyword: "关键词", negative: "否定关键词", target: "投放目标", ad: "广告", group: "广告组", campaign: "广告活动", negativeTarget: "否定投放目标", other: "广告组合" },
       many: (n, thing) => `${n} 个${thing}`, stateOf: (thing) => `${thing}状态`, nameless: (thing) => `未知${thing}`, id: (id) => `编号 ${id}`,
       unknown: "未知", unset: "未设置", made: "已添加", changed: "已更改", sent: "已提交", refused: "未通过",
-      mean: (words) => `平均 ${words}`, ways: (up, down) => `${up} 个调高，${down} 个调低`, badOnes: (n) => `${n} 个未通过`,
+      mean: (words) => `平均 ${words}`, ways: (up, down) => `${up} 个调高，${down} 个调低`, ones: { sent: (n) => `${n} 个已提交`, refused: (n) => `${n} 个未通过` },
       rest: (n) => `查看其余 ${n} 项`, more: "显示更多", search: "搜索", none: (q) => `没有与“${q}”匹配的更改。`,
       // Which changes too: the name says whose they are, not what of the store's is kept.
       since: (day) => `${day ?? "今天"}开始记录价格和广告的更改`,
@@ -133,7 +133,7 @@
       thing: { listing: "listing", keyword: "keyword", negative: "negative keyword", target: "target", ad: "ad", group: "ad group", campaign: "campaign", negativeTarget: "negative target", other: "portfolio" },
       many: (n, thing) => `${n} ${thing}s`, stateOf: (thing) => `${thing} status`, nameless: (thing) => `Unknown ${thing}`, id: (id) => `ID ${id}`,
       unknown: "Unknown", unset: "Not set", made: "Added", changed: "Changed", sent: "Submitted", refused: "Not accepted",
-      mean: (words) => `${words} on average`, ways: (up, down) => `${up} raised, ${down} lowered`, badOnes: (n) => `${n} not accepted`,
+      mean: (words) => `${words} on average`, ways: (up, down) => `${up} raised, ${down} lowered`, ones: { sent: (n) => `${n} submitted`, refused: (n) => `${n} not accepted` },
       rest: (n) => `View ${n} more`, more: "Show more", search: "Search", none: (q) => `No changes match “${q}”.`,
       since: (day) => `Price and ad changes recorded ${day === undefined ? "from today" : `since ${day}`}`,
       empty: "Price and ad changes made by cx and its helpers are listed here.",
@@ -283,7 +283,7 @@
   /** The campaign an act made with all that went into it, whose line is the act's. */
   const headOf = (act) => (act.each.length > 1 ? act.each.find(isCampaign) : undefined);
   const knows = (one) => typeof one.from === "number" && one.from > 0 && typeof one.to === "number";
-  const isBad = (one) => one.how === "refused", isSent = (one) => one.how === "sent";
+  const isBad = (one) => one.how === "refused", isSent = (one) => one.how === "sent", isWord = (one) => isMade(one) || isBare(one);
   /** How far a change went, up or down; one whose old value is not known counts as none. */
   const farOf = (one) => (knows(one) ? Math.abs(one.to / one.from - 1) : 0);
   /** How far they went, on average. */
@@ -294,7 +294,7 @@
   /** Where a change stands: its store and its marketplace, each where the list holds more than one, then a keyword's match and campaign, or its number at
    *  Amazon where its name is not known. */
   const placeOf = (one, { stores, markets }) => [stores > 1 && (one.storeName ?? one.store), markets > 1 && marketName(one), one.on.match && w().match[one.on.match], one.on.campaign, one.on.name === undefined && one.on.id !== undefined && w().id(one.on.id)].filter(Boolean).join(" · ");
-  const valuesOf = (one) => (isMade(one) ? [w().made, ...(typeof one.to === "number" ? [startKind(one), money(one.to, one.currency)] : [])] : isBare(one) ? [w().changed] : [said(one, one.from), said(one, one.to)]);
+  const valuesOf = (one) => (isMade(one) ? [one.how ? "" : w().made, ...(typeof one.to === "number" ? [startKind(one), money(one.to, one.currency)] : [])] : isBare(one) ? [one.how ? "" : w().changed] : [said(one, one.from), said(one, one.to)]);
   /** What a typed word is looked for in: all that a change's line prints, its day too, and its ASIN. */
   let texts = new WeakMap();
   function textOf(one) {
@@ -317,10 +317,8 @@
     const rows = ends.map((one) => one.closest(".sc-row")), isUp = (rows[0].compareDocumentPosition(rows[1]) & window.Node.DOCUMENT_POSITION_PRECEDING) !== 0, [first, last] = isUp ? rows.reverse() : rows;
     held.setBaseAndExtent(first, 0, last, last.childNodes.length);
   }
-  function pairOf(one) {
-    if (isMade(one)) return h("span", { class: "sc-pair sc-gist" }, h("span", { class: "sc-to" }, w().made));
-    // One refused, or not answered yet, says that alone.
-    if (isBare(one)) return one.how === undefined && h("span", { class: "sc-pair sc-gist" }, h("span", { class: "sc-to" }, w().changed));
+  function pairOf(one) { // Added and Changed are said of what Amazon has confirmed; one refused, or not answered yet, says that alone.
+    if (isWord(one)) return one.how === undefined && h("span", { class: "sc-pair sc-gist" }, h("span", { class: "sc-to" }, isMade(one) ? w().made : w().changed));
     const isUnread = one.from === undefined;
     return h("span", { class: "sc-pair" },
       h("span", { class: "sc-from", "data-none": isUnread || one.from === null }, unseen(isUnread ? w().unread : w().from), said(one, one.from)),
@@ -335,20 +333,22 @@
   }
   /** How a change stands, which a reader hears right after its new value, and Amazon's own reason. */
   const endOf = (one) => [one.how !== undefined && h("span", { class: "sc-how" }, w()[one.how]), one.why !== undefined && h("span", { class: "sc-why", dir: "auto" }, one.why)];
-  /** What an act came to, by the changes Amazon did not refuse: the two values where all have the same, how far on average where all went one way, else
-   *  how many went each; nothing where an old value is not known. */
-  function gistOf({ kind, each }) {
-    const taken = each.filter((one) => !isBad(one)), [first] = taken;
-    if (first === undefined || (isBare(first) && taken.some(isSent))) return undefined;
-    if (isMade(first) || taken.every((one) => ["from", "to", "currency"].every((key) => one[key] === first[key]))) return pairOf(first);
-    if (kind === "state" || !taken.every(knows)) return undefined;
-    const up = taken.filter((one) => one.to > one.from).length;
-    return h("span", { class: "sc-pair sc-gist" }, up > 0 && up < taken.length ? w().ways(up, taken.length - up) : w().mean(shareOf(taken)));
+  /** What an act's line tells of: its campaign, or all of it where Amazon answered all alike; else those confirmed, and where a word alone tells of them and none is, those sent. */
+  function leadOf({ each }, head) {
+    const [done, sent, bad] = [undefined, "sent", "refused"].map((how) => each.filter((one) => one.how === how));
+    return head ? [head] : [done, sent, bad].find((some) => some.length === each.length || (some.length > 0 && each.every(isWord))) ?? done;
   }
-  /** How many of an act Amazon refused; else, while any of it is not seen in force yet, that it was sent. */
-  function howOf({ each }) {
-    const bad = each.filter(isBad).length;
-    return bad > 0 ? h("span", { class: "sc-how sc-bad" }, w().badOnes(bad)) : each.some(isSent) && h("span", { class: "sc-how" }, w().sent);
+  /** What those came to: the two values where all have the same, how far on average where all went one way, else how many went each; nothing where an old value is not known. */
+  function gistOf({ kind }, lead) {
+    const [first] = lead, up = lead.filter((one) => one.to > one.from).length;
+    if (first === undefined || isBad(first)) return undefined;
+    if (isMade(first) || lead.every((one) => ["from", "to", "currency"].every((key) => one[key] === first[key]))) return pairOf(first);
+    return kind !== "state" && lead.every(knows) && h("span", { class: "sc-pair sc-gist" }, up > 0 && up < lead.length ? w().ways(up, lead.length - up) : w().mean(shareOf(lead)));
+  }
+  /** How those stand, and how many of the act stand otherwise: sent and not seen in force yet, or refused. */
+  function howOf({ each }, [{ how: own } = {}]) {
+    const count = (how) => each.filter((one) => one.how === how).length, ways = [own, ...["sent", "refused"].filter((how) => how !== own && count(how) > 0)].filter(Boolean);
+    return ways.length > 0 && h("span", { class: "sc-how" }, ways.flatMap((how, k) => [k > 0 && " · ", h("span", { class: how === "refused" && "sc-bad" }, how === own ? w()[how] : w().ones[how](count(how)))]).filter(Boolean));
   }
   /** A press that brings more lines in place. */
   const moreKey = (key, words, press) => h("button", { type: "button", class: "sc-more", "data-key": key, onclick: press }, words);
@@ -361,7 +361,7 @@
     const where = whereOf(!placed ? placeOf(one, view.among) : ""), under = [!inAct && timeOf(view, one), !inAct && whoOf(one), where].filter(Boolean);
     return h("div", { class: "sc-row", "data-how": one.how },
       spaced(h("span", { class: "sc-what" }, titled(one), kind && [" ", h("span", { class: "sc-kind" }, kind)]),
-        !(inAct && isMade(one) && !isBad(one)) && pairOf(one), startOf([one]), endOf(sent ? {} : one), under.length > 0 && h("span", { class: "sc-under" }, spaced(under))));
+        !(inAct && isMade(one)) && pairOf(one), startOf([one]), endOf(sent ? {} : one), under.length > 0 && h("span", { class: "sc-under" }, spaced(under))));
   }
   /** In a new campaign: its ad group, the listings it advertises, then what it is shown for; of each the highest bid first. */
   const PARTS = ["group", "ad", "keyword", "target", "negative", "negativeTarget"], partOf = (one) => PARTS.indexOf(one.on.type);
@@ -377,13 +377,13 @@
   }
   function actOf(view, act) {
     // By its first change, so that an act opened while cx still adds to it stays open.
-    const key = `${act.sort} ${act.each.at(-1).at}`, isOpen = view.open.has(key), head = headOf(act);
+    const key = `${act.sort} ${act.each.at(-1).at}`, isOpen = view.open.has(key), head = headOf(act), lead = leadOf(act, head), how = howOf(act, lead);
     const places = new Set((head === undefined ? act.each : [head]).map((one) => placeOf(one, view.among))), place = places.size === 1 ? [...places][0] : "";
-    const [what, kind] = head !== undefined ? [titled(head), kindOf(head)] : [w().many(act.each.length, w().thing[act.type]), act.kind === "made" ? "" : w().kind[act.kind]];
+    const [what, kind] = head !== undefined ? [titled(head), kindOf(head)] : [w().many(lead.length > 0 && act.each.every(isWord) ? lead.length : act.each.length, w().thing[act.type]), act.kind === "made" ? "" : w().kind[act.kind]];
     return [
-      h("button", { type: "button", class: "sc-row sc-act", "data-key": key, "data-how": act.each.some(isSent) && "sent", "aria-expanded": String(isOpen), onclick: () => { flip(view.open, key); view.open.delete(`${key} all`); view.draw(key); } },
+      h("button", { type: "button", class: "sc-row sc-act", "data-key": key, "data-how": lead.length > 0 && isSent(lead[0]) && "sent", "aria-expanded": String(isOpen), onclick: () => { flip(view.open, key); view.open.delete(`${key} all`); view.draw(key); } },
         spaced(h("span", { class: "sc-what" }, what, kind && " ", h("span", { class: "sc-hold" }, kind && h("span", { class: "sc-kind" }, kind), icon(ON))),
-          gistOf(act), howOf(act) || startOf(head === undefined ? act.each : [head]),
+          gistOf(act, lead), how || startOf(head === undefined ? act.each : [head]),
           h("span", { class: "sc-under" }, spaced(timeOf(view, act), whoOf(act), whereOf(place))))),
       isOpen && eachOf(view, act, key, head !== undefined || place !== "")];
   }

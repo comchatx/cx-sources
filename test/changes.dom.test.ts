@@ -87,14 +87,14 @@ it("a campaign and what is made in it are one row, by the campaign's number, als
   expect(rows()).toEqual(["Spring 广告活动 已添加 12:00 cx", "Spring 广告活动 已添加 12:00 cx"]);
 });
 
-it("an ad setting nobody drew reads 其他广告设置 · 已更改; one end known stands beside 未知; refused or not answered yet says that alone; a portfolio with no name is said so", async () => {
-  const other = (over: Line, on: Line = { type: "campaign", id: "77", name: "Kettles" }): Line => line({ kind: "other", on, from: undefined, to: undefined, currency: undefined, ...over });
+it("已添加 and 已更改 are said of what Amazon has confirmed, and in one row those sent and those refused are counted for themselves; an ad setting nobody drew, one end known, and a portfolio with no name", async () => {
+  const other = (over: Line, on: Line = { type: "campaign", id: "77", name: "Kettles" }): Line => line({ kind: "other", on, from: undefined, to: undefined, currency: undefined, ...over }), four = (run: string, hows: string, of: (n: number, over: Line) => Line): Line[] => [...hows].map((how, n) => of(n, { run, at: at(n - 60 * Number(run)), how: { s: "sent", r: "refused" }[how] })), set = (n: number, over: Line) => other(over, { type: "campaign", id: `${n}`, name: `C${n}` }), word = (n: number, over: Line) => bid(n, { kind: "made", from: undefined, to: 1.2, ...over }), raise = (n: number, over: Line) => bid(n, { to: 1.1 + n, ...over });
   open(record(other({ at: at(1) }), other({ at: at(12), to: 20, currency: "USD" }), other({ at: at(24), how: "refused", why: "No." }), other({ at: at(36), how: "sent" }), other({ at: at(48) }, { type: "other", id: "5" })));
   await settle();
   expect(rows()).toEqual(["未知广告组合 其他广告设置 已更改 12:48 cx 编号 5", "Kettles 其他广告设置 已提交 12:36 cx", "Kettles 其他广告设置 未通过 No. 12:24 cx", "Kettles 其他广告设置 原来的值未知，更改为 $20.00 12:12 cx", "Kettles 其他广告设置 已更改 12:01 cx"]);
-  open(record(...[1, 2, 3, 4].map((n) => other({ at: at(n), how: n === 1 ? "sent" : undefined }, { type: "campaign", id: `${n}`, name: `C${n}` }))));
+  open(record(...four("0", "sddd", set), ...four("1", "sssr", word), ...four("2", "ddsr", word), ...four("3", "rrrr", word), ...four("4", "ddsr", raise), ...four("5", "sssr", raise), ...four("6", "ssss", raise), ...four("7", "s", word), ...four("8", "r", word)));
   await settle();
-  expect(rows()).toEqual(["4 个广告活动 其他广告设置 已提交 12:04 cx"]);
+  expect(rows().map((one) => one.replace(/ \d\d:\d\d cx.*/, ""))).toEqual(["3 个广告活动 其他广告设置 已更改 1 个已提交", "3 个关键词 已提交 · 1 个未通过", "2 个关键词 已添加 1 个已提交 · 1 个未通过", "4 个关键词 未通过", "4 个关键词 竞价 平均 +60% 1 个已提交 · 1 个未通过", "4 个关键词 竞价 3 个已提交 · 1 个未通过", "4 个关键词 竞价 平均 +160% 已提交", "kettle 0 关键词 竞价 $1.20 已提交", "kettle 0 关键词 未通过"]);
 });
 
 it("a number whose money is not named stands bare, a value that is a word is no money, and a thing or a kind of a later package takes no other line with it", async () => {
