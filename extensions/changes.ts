@@ -35,6 +35,8 @@ export type Tools = {
   readonly cx: (args: readonly string[], body?: unknown) => Promise<unknown>;
   /** What was read from a source within the hour before `at`, the newest first. */
   readonly recent: (at: string) => Iterable<Receipt>;
+  /** The record a line came from: whom the call was sent to, and for which account. */
+  readonly record: (line: Line) => Json;
   /** The lines kept already in the newest file, for a name or a number they hold. */
   readonly past: readonly Line[];
 };
@@ -42,6 +44,8 @@ export type Reader = {
   readonly source: string; readonly kinds: readonly string[];
   /** The changes a record holds, in the order they were sent; none for a call that changes nothing. */
   readonly read: (receipt: Receipt, tools: Tools) => Promise<readonly Row[]> | readonly Row[];
+  /** How long after a change its source is first asked about it, where that is not a quarter of an hour. */
+  readonly first?: number;
   /** Of the last day's lines, those something is still to be asked for. */
   readonly open: (lines: readonly Line[]) => readonly Line[];
   /** What the source answered for them: for a line, what its fields are now. */
@@ -56,7 +60,8 @@ const replace = (file: string, text: string): void => { writeFileSync(`${file}.n
 
 /** The record on the seller's board: `since.json`, the first moment of each kind, and a file a month, `2026-12.jsonl`, `2026-12-2.jsonl` and on. */
 export class Book {
-  constructor(readonly dir: string) {}
+  readonly dir: string;
+  constructor(dir: string) { this.dir = dir; }
   /** The files of a month, or of all, the newest first. */
   files(month?: string): string[] {
     const part = (name: string): [string, number] => [name.slice(0, 7), Number(/^\d{4}-\d{2}-(\d+)\./.exec(name)?.[1] ?? 1)];
@@ -122,12 +127,16 @@ export function changes(tree: string, book: Book, readers: readonly Reader[], po
   };
   const days = (source: string): string[] => names(join(tree, "raw", source)).filter((one) => /^\d{4}-\d{2}-\d{2}$/.test(one)).sort().slice(-2);
   const records = (source: string): string[] => days(source).flatMap((day) => names(join(tree, "raw", source, day)).filter((one) => one.endsWith(".ask.json")).sort().map((one) => `raw/${source}/${day}/${one}`));
-  const toolsFor = (source: string): Tools => ({
-    past: book.read(book.files()[0] ?? ""),
+  // One pass over the new records reads each reply once, however many of them it is looked through for.
+  const toolsFor = (source: string, replies = new Map<string, unknown>(), kept: { past?: readonly Line[] } = {}): Tools => ({
+    get past() { return (kept.past ??= book.read(book.files()[0] ?? "")); },
+    record: (line) => receipt(line.receipt)?.record ?? {},
     recent: function* (at) {
       for (const path of records(source).reverse()) {
         const one = receipt(path), when = one?.record["fetched_at"];
-        if (one !== undefined && typeof when === "string" && when <= at && Date.parse(when) >= Date.parse(at) - HOUR) yield one;
+        if (one !== undefined && typeof when === "string" && when <= at && Date.parse(when) >= Date.parse(at) - HOUR) {
+          yield { ...one, reply: () => { if (!replies.has(path)) replies.set(path, one.reply()); return replies.get(path); } };
+        }
       }
     },
     cx: async (args, body) => {
@@ -141,7 +150,7 @@ export function changes(tree: string, book: Book, readers: readonly Reader[], po
   });
 
   const readNew = async (reader: Reader): Promise<void> => {
-    const since = book.since();
+    const since = book.since(), replies = new Map<string, unknown>();
     for (const path of records(reader.source)) {
       if (seen.has(path)) continue;
       const one = receipt(path);
@@ -156,14 +165,14 @@ export function changes(tree: string, book: Book, readers: readonly Reader[], po
       if ((typeof id !== "string" && id !== null) || typeof at !== "string") continue;
       const by = ports.who(id);
       if (by === undefined) continue;
-      const rows = (await reader.read(one, toolsFor(reader.source))).filter(({ kind }) => since[kind] === undefined || at >= since[kind]);
+      const rows = (await reader.read(one, toolsFor(reader.source, replies))).filter(({ kind }) => since[kind] === undefined || at >= since[kind]);
       if (rows.length > 0) book.add(rows.map((row, n): Line => ({ at, run: id, by, ...row, receipt: path, n })));
     }
   };
   const askOpen = async (reader: Reader): Promise<void> => {
     const now = ports.now();
     const lines = book.open(now).flatMap((one) => one.lines).filter((line) => line.receipt.startsWith(`raw/${reader.source}/`) && now - Date.parse(line.at) < LAST);
-    const due = reader.open(lines).filter((line) => now - Date.parse(line.at) >= FIRST && now - (asked.get(keyOf(line)) ?? -Infinity) >= AGAIN);
+    const due = reader.open(lines).filter((line) => now - Date.parse(line.at) >= (reader.first ?? FIRST) && now - (asked.get(keyOf(line)) ?? -Infinity) >= AGAIN);
     if (due.length === 0) return;
     for (const line of due) asked.set(keyOf(line), now);
     const found = await reader.ask(due, toolsFor(reader.source));

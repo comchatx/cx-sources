@@ -79,6 +79,19 @@ it("asks for a change still open 15 minutes after it, then each hour for a day, 
   expect(await at(400 + 24 * 60)).toBe(3);
 });
 
+it("asks at once where the source answers at once, and only then each hour", async () => {
+  const ask = vi.fn(async () => new Map()), w = world({ first: 0, ask }), round = w.begin();
+  w.leave("a", START, [row()]);
+  await round();
+  expect(ask).toHaveBeenCalledTimes(1);
+  w.clock.now += HOUR - 1;
+  await round();
+  expect(ask).toHaveBeenCalledTimes(1);
+  w.clock.now += 1;
+  await round();
+  expect(ask).toHaveBeenCalledTimes(2);
+});
+
 it("a fault in one source's reading is told and stops neither the other source nor the next round", async () => {
   const told = vi.spyOn(console, "error").mockImplementation(() => undefined);
   const w = world({ ask: async () => { throw new Error("no answer"); } });
