@@ -67,8 +67,8 @@
     }
   },
   "devDependencies": {
-    "@comchatx/cx-board": "0.8.2",
-    "@comchatx/cx-schedule": "0.16.0",
+    "@comchatx/cx-board": "0.9.1",
+    "@comchatx/cx-schedule": "0.18.0",
     "@earendil-works/pi-ai": "1.6.1",
     "@earendil-works/pi-coding-agent": "1.6.1",
     "@types/node": "26.2.0",
