@@ -200,6 +200,7 @@
       "path",
       "query",
       "header_names",
+      "account",
       "body",
       "fetched_at",
       "request_id",
@@ -208,7 +209,8 @@
       "channel",
       "cost",
       "bytes",
-      "file"
+      "file",
+      "session_id"
     ],
     "record_read": [
       "source",

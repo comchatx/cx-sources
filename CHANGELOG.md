@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- A record of what cx and its helpers changed through a source, in `store-changes/` on the seller's board: a line a change, with its old and new value, when, by whom, and whether it is in force. A source's own package reads its changes and asks for what is still open; without one, nothing is written. The model is told nothing of it.
+
 ## 0.2.3
 
 - The `data-costs` template is gone: no command on cx's computer reads a source's price or this month's spend, so the row could not be answered. The skill says where the seller sees them: the price on the source's own page in Plugins, this month's spend on its row in Plugins and in the sidebar.
