@@ -16,6 +16,9 @@ pi install npm:cx-sources
 - **Who made it:** `cx-sources:whose-conversation:v1` is emitted with `{ id, is }`; the package that keeps helpers calls `is({ agent, title, face })`. No answer means cx, or, on a computer several people share, nobody whose list this is.
 - **When:** new records are looked for every 15 seconds in cx's own process. An open line is asked about 15 minutes after its change, or after the reader's own `first`, then each hour, for a day, `asked` on the line saying when last; what fell due while the computer was off is asked at its next start.
 
+- **The page is the part `<cx-sources-changes>`**, `page/changes.js`, handed out by `comchatx.parts`. It draws the files of the tab it stands on, so only the page of the tab `store-changes` places it; each Amazon package declares that tab, and this package needs no board. It uses the board's kit (`Kit.h`, `Kit.icon`). Four changes or more of one conversation and kind, none over ten minutes after the one before, are one row; so is a campaign with what is made in it. A kind it has no words for is passed over, so a reader's new kind needs its words here first.
+- **The helpers' marks are cx-schedule's code, copied**, and `test/changes.dom.test.ts` holds the copy to the pinned cx-schedule word for word.
+
 Known, with no code for it:
 
 - A computer still on an image from before `cx raw` kept the body leaves records no line is made of, until it is next switched on.

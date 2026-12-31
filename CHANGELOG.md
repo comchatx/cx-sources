@@ -3,6 +3,7 @@
 ## 0.3.0
 
 - A record of what cx and its helpers changed through a source, in `store-changes/` on the seller's board: a line a change, with its old and new value, when, by whom, and whether it is in force. A source's own package reads its changes and asks for what is still open; without one, nothing is written. The model is told nothing of it.
+- The part `<cx-sources-changes>` draws that record, a line an act: what was changed, from what to what, when and by whom, newest first, with a search. An Amazon package's page places it as the board's tab 「cx 的更改」 / Changes by cx.
 
 ## 0.2.3
 
